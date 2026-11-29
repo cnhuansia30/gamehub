@@ -427,5 +427,33 @@
     "iconUrl": "https://raw.githubusercontent.com/cnhuansia30/gamehub/main/data/images/badges/behavior_12.png",
     "sourceTaskId": "6htw",
     "weight": 2
+  },
+  "znqa_folk": {
+    "name": "民俗傳承者",
+    "description": "竹南尋寶隊",
+    "iconUrl": "https://raw.githubusercontent.com/cnhuansia30/gamehub/main/data/images/badges/znqa_folk.png",
+    "sourceTaskId": "znqa",
+    "weight": 1
+  },
+  "znqa_harbor": {
+    "name": "中港尋跡者",
+    "description": "竹南尋寶隊",
+    "iconUrl": "https://raw.githubusercontent.com/cnhuansia30/gamehub/main/data/images/badges/znqa_harbor.png",
+    "sourceTaskId": "znqa",
+    "weight": 1
+  },
+  "znqa_land": {
+    "name": "海岸巡守者",
+    "description": "竹南尋寶隊",
+    "iconUrl": "https://raw.githubusercontent.com/cnhuansia30/gamehub/main/data/images/badges/znqa_land.png",
+    "sourceTaskId": "znqa",
+    "weight": 1
+  },
+  "znqa_guardian": {
+    "name": "竹南守護者",
+    "description": "竹南尋寶隊",
+    "iconUrl": "https://raw.githubusercontent.com/cnhuansia30/gamehub/main/data/images/badges/znqa_guardian.png",
+    "sourceTaskId": "znqa",
+    "weight": 1
   }
 }
