@@ -303,8 +303,17 @@ const platformOrigins=new Set(["https://ericvu-cd.github.io","https://game.hs30.
 let confirmedPlatformOrigin=null;
 const taskId="znqa";
 const badgeIds={folk:"znqa_folk",harbor:"znqa_harbor",land:"znqa_land",all:"znqa_guardian"};
-const viaGameHub=platformOrigins.has(location.origin)&&new URLSearchParams(location.search).get("gamehub")==="1";
-const platform=viaGameHub?(window.parent!==window?window.parent:window.opener):null;
+const hostWindow=window.parent!==window?window.parent:window.opener;
+function hasGameHubReferrer(){
+  if(!document.referrer)return false;
+  const ref=new URL(document.referrer);
+  if(ref.origin==="https://game.hs30.org.tw")return ["/","/index.html","/platform-desktop.html"].includes(ref.pathname);
+  if(ref.origin==="https://ericvu-cd.github.io")return ["/gamehub-test/","/gamehub-test/index.html","/gamehub-test/platform-desktop.html"].includes(ref.pathname);
+  return false;
+}
+const explicitlyHosted=new URLSearchParams(location.search).get("gamehub")==="1";
+const viaGameHub=platformOrigins.has(location.origin)&&(explicitlyHosted||!!hostWindow&&hasGameHubReferrer());
+const platform=viaGameHub?hostWindow:null;
 let playerName="",platformBadges=new Set(),pendingBadge=null,platformNotice="";
 function progressKey(challenge){
   return viaGameHub?storagePrefix+"gamehub:"+encodeURIComponent(playerName)+":"+challenge.id:storagePrefix+challenge.id;
@@ -357,9 +366,12 @@ function saveInventory(){
   sync();
 }
 function drawPiece(){
-  if(Math.random()<.333)return {kind:"empty"};
   if(canSave)inventory=load();
-  const piece=Math.floor(Math.random()*puzzleSize);
+  const finalPiece=index===9&&inventory.pieces.length===puzzleSize-1;
+  if(!finalPiece&&Math.random()<.333)return {kind:"empty"};
+  const piece=finalPiece
+    ? Array.from({length:puzzleSize},(_,i)=>i).find(i=>!inventory.pieces.includes(i))
+    : Math.floor(Math.random()*puzzleSize);
   if(inventory.pieces.includes(piece))return {kind:"duplicate",piece};
   inventory.pieces.push(piece);
   saveInventory();
