@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183a36">
+<title>竹南尋寶隊</title>
+<style>
+:root{color-scheme:light;--ink:#193a36;--muted:#4f695f;--paper:#fffdf2;--teal:#145b52;--orange:#a84420;--purple:#603d91;font-family:system-ui,"Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#173731;color:var(--ink)}
+h1,h2,p,ol{margin:0}button{font:inherit;font-weight:800;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:disabled{cursor:default}
+:focus-visible{outline:3px solid #8057c3;outline-offset:3px}[hidden]{display:none!important}
+.game{height:100svh;max-width:570px;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,.85fr);position:relative;isolation:isolate;overflow:hidden;padding:env(safe-area-inset-top) 12px max(10px,env(safe-area-inset-bottom));gap:10px;background:#ac9b79}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0 1px;color:white;font-size:.86rem;font-weight:850;text-shadow:0 1px 3px #332b21}
+.badge{display:flex;align-items:center;gap:6px}
+.badge b{display:grid;place-items:center;width:28px;height:28px;background:#174b42;border-radius:9px;border:1px solid #b0d0b2;color:#e8f8d9}
+.album{display:flex;align-items:center;gap:6px;min-height:39px;padding:3px 9px;border:1px solid #deccec;border-radius:9px;background:#f5edf8;color:#522f81;font-size:.82rem}
+.album:disabled{opacity:.84}.shard{display:inline-block;width:16px;height:21px;clip-path:polygon(55% 0,96% 27%,95% 69%,53% 100%,7% 73%,5% 34%);background:conic-gradient(from 35deg,#f8d7ff,#a777e0,#5f37a6,#b482e6,#f8d7ff)}
+.board{min-height:0;display:flex;flex-direction:column;border:6px solid #a8b7ad;border-top-color:#edf0df;border-left-color:#cbd5c5;border-bottom-color:#7a9687;border-radius:7px;background:linear-gradient(140deg,#fffefa,#f5f4e7);box-shadow:0 6px 18px #10292754}
+.board-head{flex:none;display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center;padding:8px 10px 6px;border-bottom:1px solid #dbe2d4}
+.board-head p{font-size:.76rem;font-weight:800;color:var(--muted)}
+.route{grid-column:1/-1;display:flex;justify-content:space-between;gap:2px;padding:0;list-style:none}
+.route li{display:grid;place-items:center;min-width:0;width:min(8vw,26px);aspect-ratio:1;border:1px solid #d8decf;border-radius:50%;background:#eeefe5;color:#4f6357;font-size:.66rem;font-weight:850}
+.route .now{background:#a84420;color:white;border-color:#a84420}
+.route .win{background:#176653;color:white;border-color:#176653}
+.route .miss,.route .late{background:#f2ddce;color:#814224;border-color:#e9c5ac}
+.board-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:11px 12px;scrollbar-width:thin}
+.question-label{display:inline-flex;margin:0 0 7px;padding:2px 8px;border-radius:4px;color:#754118;background:#f4e3c4;font-size:.75rem;font-weight:850}
+.question{font-size:clamp(1.08rem,5vw,1.48rem);line-height:1.48;overflow-wrap:anywhere}
+.title{font-size:clamp(2rem,10vw,3.4rem);font-weight:950;letter-spacing:-.06em;line-height:1.05}.title span{color:var(--orange)}
+.cover,.outro{display:grid;place-content:center;text-align:center;min-height:100%;gap:7px}.cover p,.outro p{font-size:.85rem;color:var(--muted)}
+.map{position:relative;width:min(100%,265px);margin:2px auto 0;display:grid;place-items:center;min-height:65px;border-radius:5px;border:1px solid #d7bd90;background:repeating-radial-gradient(ellipse at 18% 94%,transparent 0 9px,#a5793832 10px 11px,transparent 12px 21px),linear-gradient(135deg,#fff0cc,#ebcd96);box-shadow:2px 3px #d7c09b;transform:rotate(-2deg)}
+.map::before{content:"";position:absolute;inset:15% 10%;border:2px dashed #9766388a;border-radius:51% 32% 55% 35%;transform:rotate(8deg)}
+.map .chest{--size:clamp(110px,33vw,155px)}
+.desk{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border:1px solid #d29c65;border-bottom:6px solid #88552f;border-radius:11px;background:repeating-linear-gradient(3deg,#fff4 0 1px,transparent 2px 37px),linear-gradient(117deg,#e6c094,#cd9965);box-shadow:0 6px 17px #38261960;padding:8px;display:flex;flex-direction:column;gap:7px}
+.desk>*{flex-shrink:0}
+.launch{margin:auto 0;display:grid;gap:8px}.brief{background:#fff7df;padding:8px 10px;border:1px solid #e3cfa5;border-radius:7px;font-size:.83rem;color:#593d26;line-height:1.5}
+.main-button{width:100%;min-height:44px;padding:8px;border:1px solid #0d5148;border-radius:8px;background:#146458;color:#fff;box-shadow:0 3px #113a32}
+.main-button:active{transform:translateY(2px);box-shadow:0 1px #113a32}
+.clock{position:sticky;top:-8px;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) 49px;align-items:center;gap:9px;padding:5px 7px;border-radius:7px;background:#f9eed6;color:#3e563d;font-size:.76rem;font-weight:900;text-align:right;font-variant-numeric:tabular-nums}
+.clock progress{width:100%;height:7px;accent-color:#176c58}.clock.urgent{color:#a32c17}.clock.urgent progress{accent-color:#a32c17}
+.choices{display:grid;gap:5px}.choices.binary{grid-template-columns:1fr 1fr}
+.option{display:flex;align-items:center;gap:7px;border:1px solid #a58059;background:#fffbee;box-shadow:0 1px #a58059;border-radius:7px;min-height:43px;padding:5px 7px;text-align:left;font-size:.88rem;line-height:1.3}
+.option:not([hidden]){animation:rise .18s ease-out}.option:disabled{color:#4f635b}.option:not(:disabled):hover{background:#dff0df}
+.option b{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:5px;background:#e1eee0;color:#175d4e;font-size:.73rem}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+dialog{width:min(calc(100% - 22px),420px);max-height:calc(100dvh - 20px);padding:15px;border:3px solid #e0ca9d;border-radius:13px;color:var(--ink);background:#fffaf0;box-shadow:0 18px 48px #14252765}
+dialog::backdrop{background:#192d2aad}dialog h2{font-size:1.3rem;margin:0 0 8px}dialog .main-button{margin-top:10px}
+.note{background:#f3ead7;border-left:4px solid #c3985c;border-radius:4px;padding:8px 10px;font-size:.9rem}.note p+p{margin-top:5px;color:#4d5e53}
+.rewards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:7px}.loot{position:relative;display:grid;justify-items:center;min-width:0;background:#f1e7d4;border:1px solid #d5bd96;border-radius:8px;padding:4px 0;font-size:.76rem}.loot:disabled{opacity:.55}.loot.open{opacity:1;background:#efe1f7;border-color:#b49acc}.loot .chest{--size:min(20vw,82px)}
+.loot .shard{position:absolute;z-index:4;top:5px;left:42%;animation:rise .3s ease-out}
+.reward-line{margin-top:8px;font-size:.85rem;font-weight:850;color:var(--purple)}
+.card{display:grid;justify-items:center;place-content:center;gap:7px;margin:9px auto 14px;width:min(190px,65%);aspect-ratio:3/4;transform:rotate(-3deg);border:3px solid #e8c88e;border-radius:14px;color:#fff4da;background:repeating-conic-gradient(from 16deg at 50% 40%,transparent 0deg 22deg,#eac6fd35 23deg 24deg,transparent 25deg 44deg),radial-gradient(at 50% 40%,#8d5eb9,#40245e 57%,#221436);box-shadow:inset 0 0 0 5px #6f548b,5px 6px #382847,6px 9px 15px #392a4b55}
+.card .shard{width:58px;height:72px;display:grid;place-items:center;color:white;font-size:1.6rem;font-weight:850}.card small{font-weight:800;color:#f3d6a9}
+.summary{display:flex;justify-content:center;gap:9px}.summary div{background:#edf2e5;border-radius:7px;padding:5px 9px;font-size:.72rem;font-weight:800}.summary strong{display:block;font-size:1.2rem}
+.log li{display:flex;justify-content:space-between;gap:7px;padding:5px 8px;border-bottom:1px solid #ead9b8;font-size:.77rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.chest{--size:clamp(159px,53vw,229px);position:relative;display:block;width:var(--size);aspect-ratio:10/8}
+.chest span{display:block;position:absolute;inset:0}
+.chest .chest-shadow{inset:67% -6% 0;background:radial-gradient(ellipse,#30232a65,transparent 66%);transform:rotate(-4deg)}
+.chest-rim{clip-path:polygon(6% 52%,30% 29%,94% 38%,70% 60%);background:linear-gradient(155deg,#8d5131 47%,#e4ad60 48%,#5b3224 64%,#411f1a 72%)}
+.chest-light{clip-path:polygon(10% 51%,31% 33%,88% 39%,69% 56%);background:radial-gradient(ellipse at 57% 52%,#ffec9d 0,#e6ab55 13%,#664127 40%,#39201b 66%);opacity:0;transition:opacity .25s}
+.chest-front{clip-path:polygon(6% 52%,70% 60%,70% 92%,6% 81%);background:linear-gradient(90deg,#54271b 5%,#edb276 7% 12%,#b47943 14%,transparent 15% 61%,#eab777 63%,#b57740 69%,transparent 71%),repeating-linear-gradient(9deg,#3d190e65 0 2px,transparent 3px 15%),linear-gradient(170deg,#dc9a63 48%,#a55d36 65%,#673820 87%)}
+.chest-side{clip-path:polygon(70% 60%,94% 38%,94% 68%,70% 92%);background:linear-gradient(90deg,#7d5534 72%,#c69354 74%,#936337 79%,transparent 81% 88%,#a16a37 90%,#754724 96%),repeating-linear-gradient(137deg,#451f1960 0 2px,transparent 3px 14px),linear-gradient(125deg,#955a39 71%,#572d24 94%)}
+.chest-lid{transform-origin:52% 34%;transition:transform .27s ease-out}
+.lid-top{clip-path:polygon(6% 45%,9% 33%,29% 15%,89% 23%,94% 31%,70% 52%);background:linear-gradient(145deg,transparent 30%,#eed099 31% 34%,#b57946 35%,transparent 36% 56%,#eaca91 57% 61%,#ad7644 62%,transparent 63%),linear-gradient(164deg,#f0ba7e 19%,#b67241 44%,#734329 63%)}
+.lid-edge{clip-path:polygon(6% 44%,70% 52%,70% 61%,6% 52%);background:linear-gradient(90deg,#9e683d 5%,#f7cf91 7% 13%,#bd854e 14%,transparent 16% 59%,#e8ba7a 61% 65%,#a5703f 68%,transparent 71%),linear-gradient(#d58c57 48%,#723d29 59%)}
+.lid-side{clip-path:polygon(70% 52%,94% 30%,94% 39%,70% 61%);background:linear-gradient(90deg,#8b5733 70%,#c69459 78%,#744428 87%,#a6703e 91%,#754a31 94%)}
+.chest .lock{inset:51% 52% 32% 34%;border-radius:24% 24% 32% 30%;transform:rotate(8deg);background:linear-gradient(135deg,#ffe0a7,#c5853d 61%,#8a5229);border:1px solid #804c23;box-shadow:0 2px 1px #4b271c}
+.lock::after{content:"";position:absolute;inset:26% 36% 24%;border-radius:50% 50% 30% 30%;background:#583422}
+.open .chest-lid{transform:translate(-4%,-24%) rotate(-19deg)}
+.open .chest-light{opacity:1}
+.open .lock{transform:translateY(40%) rotate(8deg)}
+.treasure .chest{--size:min(20vw,87px)}
+
+
+.loot .chest{--size:min(20vw,82px)}.open .chest-lid{transform:translate(-4%,-24%) rotate(-19deg)}
+
+:root{color-scheme:dark;--ink:#fff1cc;--muted:#d5a6f4;--paper:#ffedc3;--purple:#e5b7ff}
+body{background:#070819}
+.game{padding:env(safe-area-inset-top) 13px max(12px,env(safe-area-inset-bottom));gap:11px;background:radial-gradient(ellipse at 50% 6%,#3d2d83,transparent 46%),radial-gradient(ellipse at 50% 100%,#392863,transparent 65%),#10112e}
+.game::before{content:"";position:absolute;inset:6px 3px 3px;z-index:-1;border:2px solid #3fdcf9;border-radius:28px;box-shadow:inset 0 0 15px #4da6ff88,0 0 9px #36cdee88;background:repeating-linear-gradient(90deg,#7e299528 0 4px,transparent 28px 42px);pointer-events:none}
+.topbar{padding:10px 1px 2px;text-shadow:none}
+.badge{padding:3px 9px 4px 4px;border:1px solid #f1ba70;border-radius:10px;background:linear-gradient(#5b245a,#291334);box-shadow:inset 0 0 0 2px #95634665,0 2px 8px #0009;font-weight:950;color:#fff1c9}
+.badge b{background:#57368d;border:1px solid #b98fed;color:#f9d9ff}
+.album{background:linear-gradient(#4e296f,#221235);border-color:#c19ae2;color:#f4dcff;box-shadow:0 2px 5px #0008;min-height:39px}
+.board{border-width:5px;border-color:#db954e;border-top-color:#ffe2a4;border-bottom-color:#9f583d;border-radius:16px;color:#2d1831;background:linear-gradient(180deg,#fff3d4 0%,#ffe5af 49.6%,#d9ad74 49.9%,#ffe7b2 50.5%,#fff0c9 100%);box-shadow:0 0 0 2px #663c57,0 0 0 4px #122842,inset 0 0 12px #9a432754,0 0 20px #ffc25b44;position:relative}
+.board-head{background:linear-gradient(#422659,#2e1844);border-bottom:2px solid #c89659;border-radius:10px 10px 0 0;padding:6px 9px}
+.board-head p{color:#fff0ca}.route li{background:#2b2045;border-color:#806990;color:#e5d7fc}.route .now{background:#ffcb62;color:#351629;border-color:#ffe7a3}.route .win{background:#168873;color:white;border-color:#68dcbb}
+.question-label{background:#6c3f91;color:#fff1dc}.question{font-weight:950;letter-spacing:.005em}
+.cover p,.outro p{color:#56394e;font-weight:800}.title{color:#361c43;text-shadow:0 2px #fff6d9}.title span{color:#982943}
+.map{border-color:#8b4f71;background:radial-gradient(ellipse,#89418c,#332751 70%);box-shadow:0 3px #6a3b58,inset 0 0 0 2px #e8af6b}.map::before{border:0;background:radial-gradient(circle,#ffd387 1px,transparent 2px) 0 0/19px 17px;opacity:.58}
+.desk{background:linear-gradient(152deg,#293c77,#171631 48%,#2a2059);border:2px solid #7064a1;border-bottom:5px solid #373064;border-radius:12px;box-shadow:inset 0 0 12px #12284d,0 4px 13px #050916bb}
+.brief{background:#21183a;border-color:#71588f;color:#f0ddf6}.main-button{background:linear-gradient(#087f73,#07574e);border-color:#49c8ae;color:#fff8dd;box-shadow:0 3px #042f34,inset 0 2px #44b4a1b0}
+.clock{background:#101027;border:1px solid #a18365;color:#ffcf72;padding:4px 7px;border-radius:9px;grid-template-columns:1fr 36px;text-align:center}
+.clock span{font-family:monospace;font-size:1.08rem;letter-spacing:.07em;color:#ffd06c}.clock.urgent span{color:#ff9a81}
+.clock progress{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.bulbs{display:flex;justify-content:space-between;gap:3px}
+.bulbs i{display:block;width:min(5.5vw,19px);aspect-ratio:1;border-radius:50%;border:1px solid #775c59;background:radial-gradient(circle at 38% 34%,#685754,#292035 66%)}
+.bulbs .lit{border-color:#ffc770;background:radial-gradient(circle at 38% 34%,#fffada 6%,#ffe195 30%,#ffad38 62%,#874026);box-shadow:0 0 6px #ffa339b4}
+.option{border:1px solid #d69f69;color:#fff2d8;background:linear-gradient(#685293,#443270);box-shadow:0 2px #291b3b,inset 0 2px #a98dbea0}.option:disabled{color:#eee2ff}.option:not(:disabled):hover{background:linear-gradient(#7760a2,#4d347b)}
+.option b{background:#251a43;color:#f8d99a}.binary .option{justify-content:center;min-height:64px;font-size:1.3rem;background:linear-gradient(160deg,#128e83,#095849);box-shadow:0 4px #08362e,inset 0 2px #7de0cf}.binary .option:nth-child(2){background:linear-gradient(160deg,#bc4662,#822944);box-shadow:0 4px #52162a,inset 0 2px #ed9bac}.binary .option b{display:none}
+dialog{color:#fff0d1;background:linear-gradient(#322047,#171631);border-color:#ce9d65}.note{background:#ffebbf;color:#321d38}.note p+p{color:#51384d}.reward-line{color:#f0c2ff}
+.loot{background:#292045;border-color:#866295;color:#ffeac7}.loot.open{background:#513269;border-color:#d49bed}
+.summary div{background:#f9dca5}.log li{border-color:#544064}
+
+.game{--stage:url("./stage.jpg");display:block;height:100svh;width:min(100%,64svh);max-width:none;padding:0;background:var(--stage) center/100% 100% no-repeat;container-type:inline-size;border:0}
+.game::before{display:none}
+.topbar{display:contents}
+.badge{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.album{position:absolute;z-index:3;left:62.1%;width:25.4%;height:4.3%;top:88%;min-height:0;padding:0 1%;justify-content:center;gap:1%;border:0;border-radius:0;background:linear-gradient(115deg,#60204d,#30132f);box-shadow:none;font-size:clamp(.7rem,4.2cqw,1.3rem);white-space:nowrap}
+.album::before{content:"收藏";margin-right:4%}.album .shard{display:none}.album:disabled{opacity:1}
+.board{position:absolute;display:block;left:9.25%;top:28.85%;width:81%;height:19.05%;border:0;border-radius:8px;background:linear-gradient(180deg,#ffeec7 0 49.2%,#cda46e 49.6%,#f7dc9e 50.2%,#ffeec5 100%);box-shadow:inset 0 0 15px #986e4760;overflow:visible}
+.board-body{position:absolute;inset:0;padding:4% 5%;display:grid;align-content:safe center}
+.question{font-size:clamp(1.06rem,6.4cqw,2.45rem);text-align:center;color:#261605;line-height:1.4;letter-spacing:.01em}
+.board-head{position:absolute;inset:0;display:block;padding:0;background:none;border:0;pointer-events:none}
+.board-head p{position:absolute;top:-47.5%;height:23.5%;display:grid;place-items:center;white-space:nowrap;font-size:clamp(.76rem,4.5cqw,1.45rem);font-weight:950}
+.board-head p:first-child{left:6%;width:35%;background:linear-gradient(#fff7da,#f4d199);color:#241307}
+.board-head p:nth-child(2){left:52.8%;width:43%;background:linear-gradient(#59267f,#431461);color:#fff1ce}
+.route{display:none}
+.desk{position:absolute;top:52.45%;height:29.7%;left:5%;width:90%;padding:0;display:block;overflow:visible;border:0;box-shadow:none;background:none}
+.clock{position:absolute;top:3.3%;left:7.6%;width:84%;height:14%;display:grid;grid-template-columns:1fr 14%;gap:4%;padding:0 1%;border-radius:3px;border:0;box-shadow:none;background:linear-gradient(#241528,#140d17)}
+.bulbs i{width:min(5cqw,24px);border:1px solid #a77650}
+.clock span{font-size:clamp(.72rem,4.5cqw,1.6rem)}
+.choices,.launch{position:absolute;top:24%;height:76%;left:0;width:100%;margin:0;padding:3%;border-radius:20px;background:radial-gradient(ellipse,#242a59,#17172e);box-shadow:0 0 14px #1b182e}
+.choices{overflow:auto;align-content:start;gap:5px}
+.choices.binary{padding:0;gap:0;grid-template-columns:1fr 1fr;grid-template-rows:1fr}
+.binary .option:not([hidden]){display:block;min-height:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;background-image:var(--stage);background-size:222.222% 443.064%;background-position:9.1% 77.05%;background-repeat:no-repeat}
+.binary .option:nth-child(2):not([hidden]){background-position:90.9% 77.05%}
+.binary .option span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.binary .option:active{filter:brightness(1.17)}
+.choices:not(.binary) .option{min-height:36px;border-radius:14px;background:linear-gradient(#694493,#45215c);font-size:clamp(.72rem,3.55cqw,1.17rem);padding:3px 8px}
+.choices:not(.binary) .option:nth-child(2){background:linear-gradient(#147e77,#0c4e4f)}.choices:not(.binary) .option:nth-child(3){background:linear-gradient(#a83e58,#75253c)}.choices:not(.binary) .option:nth-child(4){background:linear-gradient(#79602f,#513517)}
+[data-screen=home] .board-head,[data-screen=result] .board-head{display:block;pointer-events:none}
+[data-screen=home] .board-head::before,[data-screen=result] .board-head::before{content:"竹南文化問答";position:absolute;left:6%;width:35%;top:-47.5%;height:23.5%;display:grid;place-items:center;background:#f6d99f;color:#311d17;font-size:3.9cqw;font-weight:950;white-space:nowrap}
+[data-screen=home] .board-head::after,[data-screen=result] .board-head::after{content:"至尊徽章挑戰";position:absolute;left:52.8%;width:43%;top:-47.5%;height:23.5%;display:grid;place-items:center;background:#4c1c69;color:#ffedc2;font-size:4.2cqw;font-weight:900}
+[data-screen=home] .board-head[hidden],[data-screen=result] .board-head[hidden]{display:block!important}
+[data-screen=result] .board-head>*{display:none}
+.cover .title{font-size:clamp(1.3rem,7.4cqw,2.9rem);letter-spacing:0}.cover p{font-size:clamp(.66rem,3.6cqw,.94rem)}
+.launch{display:grid;padding:8% 7%;align-content:center;gap:8px}
+.brief{font-size:clamp(.71rem,3.5cqw,.97rem)}
+[data-screen=home] .desk::before,[data-screen=result] .desk::before{content:"";position:absolute;left:8%;top:3%;width:84%;height:14%;background:#1c1222;border-radius:5px}
+[data-screen=result] .desk>.main-button{position:absolute;top:24%;left:4%;width:92%;z-index:1}
+@media(max-height:650px){.choices:not(.binary){gap:3px;padding:1.5%}.choices:not(.binary) .option{min-height:28px;padding:2px 7px}.choices:not(.binary) .option b{height:18px;width:18px}}
+
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+.game{height:100dvh}
+.board-body,.choices,dialog{overflow:hidden}
+.choices:not(.binary){grid-template-rows:repeat(4,minmax(0,1fr));align-content:stretch}
+.choices:not(.binary) .option{min-height:0;height:100%;line-height:1.14;white-space:normal}
+.option span{min-width:0;overflow-wrap:anywhere}
+[data-screen=result] .desk>.main-button{height:20%;min-height:0;padding:0}
+dialog{max-height:none}
+dialog .card{width:min(147px,44vw);max-width:100%;margin:6px auto}
+#gate{width:min(360px,calc(100% - 30px));text-align:center}
+#gate a{display:grid;place-items:center;margin-top:12px;text-decoration:none}
+@media(orientation:landscape){.game{visibility:hidden}}
+#sound{position:absolute;z-index:4;top:max(6px,env(safe-area-inset-top));right:7px;min-width:42px;min-height:38px;border-radius:11px;border:1px solid #d7a5f9;background:#211435ed;color:#f8d9ff;box-shadow:0 2px 7px #100919;font-size:1.1rem}
+#sound[aria-pressed=false]{color:#c8b3d1;background:#302739}
+.card.award{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:min(180px,52vw);aspect-ratio:auto;transform:none;border:0;background:none;box-shadow:none;margin:8px auto;color:#fff4da}
+.award img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 5px 8px #11091d)}
+.award small{color:#ead3ff}
+.choices:not(.binary){grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:6px;padding:4px}
+.choices:not(.binary) .option{min-width:0;gap:5px;padding:4px 6px;font-size:clamp(16px,4.7cqw,23px);line-height:1.16;border-radius:11px}
+.choices:not(.binary) .option b{width:20px;height:20px;font-size:.7rem}
+.choices:not(.binary) .option:nth-child(2){background:linear-gradient(#147e77,#0c4e4f)}
+.choices:not(.binary) .option:nth-child(3){background:linear-gradient(#a83e58,#75253c)}
+.choices:not(.binary) .option:nth-child(4){background:linear-gradient(#79602f,#513517)}
+/* Register the four-choice console to the artwork above the prize podium. */
+.choices:not(.binary){
+  top:21%;
+  left:-.65%;
+  width:101.3%;
+  height:76%;
+  border-radius:7px;
+  padding:5px;
+  background:linear-gradient(180deg,#191a35,#242451 48%,#17162e);
+  box-shadow:inset 0 0 0 1px #5b4a7670,0 0 9px #151126;
+}
+/* Use the same image coordinates as the stage for both binary controls. */
+.choices.binary{
+  --binary-top:58.687dvh;
+  top:21%;
+  height:76%;
+  border-radius:0;
+  box-shadow:none;
+}
+.binary .option:not([hidden]),
+.binary .option:nth-child(2):not([hidden]){
+  background-size:100cqw 100dvh;
+  background-position:-5cqw calc(-1 * var(--binary-top));
+  animation:binary-reveal .15s ease-out;
+}
+.binary .option:nth-child(2):not([hidden]){
+  background-position-x:-50cqw;
+}
+.binary .option:active{transform:none}
+@keyframes binary-reveal{from{opacity:0}to{opacity:1}}
+#prize-chest{position:absolute;z-index:3;left:22.5%;top:81.4%;width:32%;height:12.5%;padding:0;border:0;background:transparent;border-radius:12px}
+#prize-chest.ready:not(:disabled){box-shadow:0 0 16px #f4baff,inset 0 0 12px #f4baff66;outline:2px solid #f8d3ff}
+#prize-chest.ready:not(:disabled)::after{content:"可領取";position:absolute;top:-7px;left:10%;right:10%;border:1px solid #e7b2ff;border-radius:25px;background:#41165f;color:#fff1ff;font-size:clamp(10px,3.15cqw,16px);line-height:1.4}
+.puzzle{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);gap:2px;width:min(190px,55vw);aspect-ratio:1;margin:8px auto;background:#140d25;border:1px solid #775894;border-radius:9px;padding:5px}
+.tile{background:#2b1b42;border-radius:3px}.tile.filled{background-image:url("./supreme-badge.png");background-size:300% 300%;background-repeat:no-repeat}
+
+#feedback h2{font-size:clamp(23px,6.3vw,30px);line-height:1.2}
+#feedback .note{font-size:clamp(17px,4.8vw,21px);line-height:1.5;padding:10px 11px;overflow-wrap:anywhere}
+#feedback .main-button{font-size:17px}
+#puzzle-meter{position:absolute;z-index:2;left:76%;top:81.3%;height:6.2%;aspect-ratio:1;transform:translateX(-50%);pointer-events:none}
+#puzzle-meter .puzzle{height:100%;width:100%;padding:2px;margin:0;gap:1px;border-radius:4px;box-shadow:0 0 8px #6332a9}
+#puzzle-meter .tile{border-radius:1px}
+.tile.highlight{outline:2px solid #ffe39b;outline-offset:-2px;z-index:1}
+.puzzle-prize{display:grid;grid-template-columns:1fr 1.24fr;align-items:center;gap:14px;padding:9px 0}
+.puzzle-prize .puzzle{width:100%;margin:0}
+.piece-preview{display:grid;justify-items:center;gap:5px;font-size:16px}
+.piece-preview .tile{display:block;width:min(100%,96px);aspect-ratio:1;border:2px solid #ecb1fb;box-shadow:0 0 17px #c262ff82;animation:piece-reveal .38s ease-out both}
+@keyframes piece-reveal{from{opacity:0;transform:translateY(13px) scale(.65) rotate(-12deg)}to{opacity:1;transform:none}}
+.treasure-empty{display:grid;place-items:center;min-height:102px;background:radial-gradient(ellipse,#65577655,transparent 63%)}
+.treasure-empty .chest{--size:132px;animation:empty-drop .35s ease-out both;filter:saturate(.5)}
+.treasure-empty .chest-light{opacity:0}
+@keyframes empty-drop{0%{transform:translateY(-6px) rotate(-4deg)}55%{transform:translateY(2px) rotate(3deg)}100%{transform:none}}
+.result-copy{font-size:17px;line-height:1.4}
+/* Use the idle countdown area for larger results without moving the prize podium. */
+
+[data-screen=result] .desk>.main-button{top:1%;height:24%;font-size:clamp(16px,4.3cqw,20px)}
+[data-screen=result]
+[data-screen=result] .outro h2{font-size:clamp(22px,6cqw,30px);line-height:1.12}
+[data-screen=result] .summary div{font-size:clamp(16px,4.3cqw,21px);line-height:1.1;padding:4px 8px}
+[data-screen=result] .summary strong{font-size:clamp(20px,5.4cqw,28px);margin-bottom:2px}
+.stage-lights{position:absolute;inset:0;pointer-events:none;z-index:1}
+.stage-lights i{position:absolute;left:var(--x);top:var(--y);width:5cqw;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(circle,#fff5ce 0%,#ffd17a99 23%,#ff8c2244 49%,transparent 72%);opacity:0}
+.stage-lights .prize-lamp{width:11cqw;background:radial-gradient(circle,#fffbe9 0 12%,#ffe17bcc 24%,#ff9a566f 46%,transparent 72%)}
+.prize-glow .prize-lamp{animation:prize-flare .47s calc(var(--delay) * .45) ease-out both}
+@keyframes prize-flare{0%,100%{opacity:0;scale:.7}25%{opacity:1;scale:1.2}55%{opacity:.85;scale:1}}
+@media(prefers-reduced-motion:reduce){.stage-lights{display:none}}
+/* Dim the photographed bulb itself between highlights. */
+.stage-lights .sign-lamp{background:none;opacity:1;animation:none}
+.sign-lamp::before,.sign-lamp::after{content:"";position:absolute;inset:0;border-radius:50%;animation-duration:3.8s;animation-delay:calc(0s - var(--delay));animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.sign-lamp::before{background:radial-gradient(circle,#301b20 0 21%,#592b27 27%,#652d234d 39%,transparent 56%);animation-name:lamp-dim}
+.sign-lamp::after{background:radial-gradient(circle,#fff9d3 0 13%,#ffe690a8 24%,#ff9f3859 48%,transparent 72%);animation-name:lamp-bright}
+@keyframes lamp-dim{0%,100%{opacity:.93}45%,58%{opacity:0}}
+@keyframes lamp-bright{0%,100%{opacity:0}45%,58%{opacity:1}}
+
+.album{font-size:clamp(11px,3.7cqw,17px);font-weight:900;color:#fff3dc}
+#prize-chest.ready:not(:disabled){outline:0;box-shadow:none}
+#prize-chest.ready:not(:disabled)::before{content:"";position:absolute;inset:2% 0 3% 0;border:2px solid #ffd275;border-radius:12px;box-shadow:0 0 13px #ffa33c,inset 0 0 10px #e9641970}
+#prize-chest.ready:not(:disabled)::after{content:"領取至尊徽章";top:4%;left:113%;right:-109%;padding:6px 3px;border-radius:8px;border:1px solid #fff4bd;background:linear-gradient(#ffed9e,#ffbb47);color:#3c1825;box-shadow:0 2px 0 #b56126,0 0 13px #ff9a37b0;font-size:clamp(13px,4cqw,21px);font-weight:950;white-space:nowrap}
+.game:not([data-screen=quiz]):has(#prize-chest.ready) #puzzle-meter{visibility:hidden}
+
+.tile.filled{background-image:var(--badge-art)}
+.challenge-grid{position:absolute;top:20%;height:77%;left:0;width:100%;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:5px;padding:4px;border-radius:8px;background:#201936}
+.challenge{display:flex;align-items:center;gap:5px;min-width:0;padding:4px;border:1px solid #be975c;border-radius:9px;background:linear-gradient(#4e3274,#282144);color:#fff1c7;text-align:left}
+.challenge:disabled{background:#282638;color:#d4c9dd}
+.challenge:disabled img{filter:grayscale(1);opacity:.65}
+.challenge img{height:min(80%,10cqw);width:min(10cqw,46px);aspect-ratio:1;object-fit:contain;flex:none}
+.challenge strong,.challenge small{display:block;line-height:1.16}
+.challenge strong{font-size:clamp(12px,3.9cqw,20px)}
+.challenge small{margin-top:3px;color:#e9d0f7;font-size:clamp(11px,3cqw,16px)}
+.round-nav{position:absolute;top:21%;height:76%;left:0;width:100%;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:9px;padding:8px;border-radius:8px;background:linear-gradient(180deg,#191a35,#242451 48%,#17162e)}
+.round-nav button{min-height:48px;padding:5px;font-size:clamp(16px,4.6cqw,21px)}
+.collection-list{display:grid;gap:5px}
+.collection-row{display:grid;grid-template-columns:40px 1fr auto;align-items:center;text-align:left;gap:8px;padding:3px 7px;background:#362553;color:#fff1c7;border:1px solid #8d6ca0;border-radius:8px}
+.collection-row img{width:40px;height:40px;object-fit:contain}.collection-row:disabled{opacity:.55}
+
+[data-screen=home] #puzzle-meter{visibility:hidden}
+[data-screen=home] .album::before{content:"挑戰進度";margin:0}
+[data-screen=home] #balance{display:none}
+[data-screen=home] #prize-chest.ready::before,[data-screen=home] #prize-chest.ready::after{display:none}
+.challenge:active,.challenge.pressed{transform:translateY(2px) scale(.97);filter:brightness(1.25);border-color:#ffe3a0;box-shadow:inset 0 2px 6px #221138,0 0 9px #ffbd68}
+.challenge.pressed img{filter:none;opacity:1}
+.option.pressed:not([hidden]),.option:active:not([hidden]){filter:brightness(1.23);outline:2px solid #ffdf91;outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.challenge:active,.challenge.pressed{transform:none}}
+.binary .option:not([hidden]){position:relative}
+.binary .option.pressed:not([hidden]),.binary .option:active:not([hidden]){filter:none;outline:none}
+.binary .option.pressed::after,.binary .option:active::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 42%,#fff8c24d 0%,#fffae224 42%,transparent 66%);
+}
+</style>
+</head>
+<body>
+<main class="game" data-screen="home">
+<div class="stage-lights" aria-hidden="true"><i class="sign-lamp" style="--x:16.230%;--y:7.629%;--delay:0.00s"></i><i class="sign-lamp" style="--x:20.363%;--y:6.810%;--delay:0.11s"></i><i class="sign-lamp" style="--x:24.899%;--y:6.242%;--delay:0.22s"></i><i class="sign-lamp" style="--x:29.536%;--y:5.927%;--delay:0.33s"></i><i class="sign-lamp" style="--x:34.375%;--y:5.738%;--delay:0.44s"></i><i class="sign-lamp" style="--x:39.315%;--y:5.612%;--delay:0.55s"></i><i class="sign-lamp" style="--x:44.456%;--y:5.485%;--delay:0.66s"></i><i class="sign-lamp" style="--x:55.847%;--y:5.485%;--delay:0.77s"></i><i class="sign-lamp" style="--x:60.685%;--y:5.549%;--delay:0.88s"></i><i class="sign-lamp" style="--x:65.625%;--y:5.738%;--delay:0.99s"></i><i class="sign-lamp" style="--x:70.363%;--y:5.990%;--delay:1.10s"></i><i class="sign-lamp" style="--x:75.101%;--y:6.305%;--delay:1.21s"></i><i class="sign-lamp" style="--x:79.637%;--y:6.747%;--delay:1.32s"></i><i class="sign-lamp" style="--x:83.669%;--y:7.692%;--delay:1.43s"></i><i class="sign-lamp" style="--x:84.778%;--y:10.214%;--delay:1.54s"></i><i class="sign-lamp" style="--x:84.173%;--y:12.673%;--delay:1.65s"></i><i class="sign-lamp" style="--x:82.762%;--y:15.259%;--delay:1.76s"></i><i class="sign-lamp" style="--x:79.839%;--y:16.393%;--delay:1.87s"></i><i class="sign-lamp" style="--x:75.302%;--y:16.204%;--delay:1.98s"></i><i class="sign-lamp" style="--x:70.766%;--y:15.952%;--delay:2.09s"></i><i class="sign-lamp" style="--x:65.726%;--y:15.763%;--delay:2.20s"></i><i class="sign-lamp" style="--x:60.685%;--y:15.574%;--delay:2.31s"></i><i class="sign-lamp" style="--x:55.544%;--y:15.511%;--delay:2.42s"></i><i class="sign-lamp" style="--x:50.000%;--y:15.448%;--delay:2.53s"></i><i class="sign-lamp" style="--x:44.456%;--y:15.511%;--delay:2.64s"></i><i class="sign-lamp" style="--x:39.315%;--y:15.637%;--delay:2.75s"></i><i class="sign-lamp" style="--x:34.375%;--y:15.763%;--delay:2.86s"></i><i class="sign-lamp" style="--x:29.637%;--y:16.015%;--delay:2.97s"></i><i class="sign-lamp" style="--x:24.899%;--y:16.204%;--delay:3.08s"></i><i class="sign-lamp" style="--x:20.363%;--y:16.393%;--delay:3.19s"></i><i class="sign-lamp" style="--x:17.238%;--y:15.259%;--delay:3.30s"></i><i class="sign-lamp" style="--x:15.927%;--y:12.736%;--delay:3.41s"></i><i class="sign-lamp" style="--x:15.222%;--y:10.214%;--delay:3.52s"></i><i class="prize-lamp" style="--x:10.988%;--y:94.136%;--delay:0.00s"></i><i class="prize-lamp" style="--x:13.306%;--y:94.767%;--delay:0.11s"></i><i class="prize-lamp" style="--x:16.935%;--y:95.334%;--delay:0.22s"></i><i class="prize-lamp" style="--x:23.185%;--y:95.776%;--delay:0.33s"></i><i class="prize-lamp" style="--x:30.544%;--y:96.280%;--delay:0.44s"></i><i class="prize-lamp" style="--x:39.113%;--y:96.532%;--delay:0.55s"></i><i class="prize-lamp" style="--x:48.488%;--y:96.721%;--delay:0.66s"></i><i class="prize-lamp" style="--x:57.964%;--y:96.595%;--delay:0.77s"></i><i class="prize-lamp" style="--x:66.734%;--y:96.406%;--delay:0.88s"></i><i class="prize-lamp" style="--x:74.597%;--y:96.028%;--delay:0.99s"></i><i class="prize-lamp" style="--x:81.351%;--y:95.586%;--delay:1.10s"></i><i class="prize-lamp" style="--x:86.190%;--y:94.893%;--delay:1.21s"></i><i class="prize-lamp" style="--x:88.911%;--y:94.262%;--delay:1.32s"></i></div><header class="topbar"><span class="badge">竹南尋寶隊</span><button class="album" id="album-button"><span class="shard" aria-hidden="true"></span><span id="balance"></span></button><button type="button" id="sound" aria-label="遊戲音訊" aria-pressed="true">♫</button><button type="button" id="prize-chest" aria-label="寶箱領取至尊徽章"></button><div id="puzzle-meter"></div></header>
+<section class="board" aria-label="問答秀題板"><div class="board-head" hidden></div><div class="board-body" id="board"></div></section>
+<section class="desk" aria-label="街機作答區" id="desk"></section>
+</main>
+<dialog id="feedback" aria-labelledby="feedback-title"></dialog>
+<dialog id="album" aria-labelledby="album-title"></dialog>
+<dialog id="gate" aria-labelledby="gate-title"><h2 id="gate-title"></h2><p></p><a class="main-button" hidden>用系統瀏覽器開啟</a></dialog>
+<script src="./questions.js"></script>
+<script>
+"use strict";
+
+const chest="<span class=\"chest\" aria-hidden=\"true\"><span class=\"chest-shadow\"></span><span class=\"chest-rim\"></span><span class=\"chest-light\"></span><span class=\"chest-front\"></span><span class=\"chest-side\"></span><span class=\"chest-lid\"><span class=\"lid-top\"></span><span class=\"lid-edge\"></span><span class=\"lid-side\"></span></span><span class=\"lock\"></span></span>";
+const challenges=[
+  {id:"folk",name:"民俗文化",tag:"民俗文化",badge:"民俗傳承者",image:"badge-folk.png"},
+  {id:"harbor",name:"中港尋寶",tag:"中港尋寶",badge:"中港尋跡者",image:"badge-harbor.png"},
+  {id:"land",name:"自然土地",tag:"自然土地",badge:"海岸巡守者",image:"badge-land.png"},
+  {id:"all",name:"竹南全能挑戰",badge:"竹南守護者",image:"supreme-badge.png"}
+];
+const storagePrefix="zhunan-challenge-v1:";
+const platformOrigins=new Set(["https://ericvu-cd.github.io","https://game.hs30.org.tw"]);
+let confirmedPlatformOrigin=null;
+const taskId="znqa";
+const badgeIds={folk:"znqa_folk",harbor:"znqa_harbor",land:"znqa_land",all:"znqa_guardian"};
+const viaGameHub=platformOrigins.has(location.origin)&&new URLSearchParams(location.search).get("gamehub")==="1";
+const platform=viaGameHub?(window.parent!==window?window.parent:window.opener):null;
+let playerName="",platformBadges=new Set(),pendingBadge=null,platformNotice="";
+function progressKey(challenge){
+  return viaGameHub?storagePrefix+"gamehub:"+encodeURIComponent(playerName)+":"+challenge.id:storagePrefix+challenge.id;
+}
+function sendPlatform(type,payload){
+  if(!platform)return;
+  const message={source:"culture-task",version:1,taskId,type,payload};
+  if(confirmedPlatformOrigin)platform.postMessage(message,confirmedPlatformOrigin);
+  else if(type==="ready")for(const origin of platformOrigins)platform.postMessage(message,origin);
+}
+const cachedProgress=new Map();
+let active=challenges[0];
+function unlocked(challenge){
+  return !!challenge.tag||challenges.some(item=>item.tag&&load(item).cards===1);
+}
+const $=selector=>document.querySelector(selector);
+const board=$("#board"),desk=$("#desk"),head=$(".board-head"),feedback=$("#feedback"),album=$("#album"),albumButton=$("#album-button");
+const motion=matchMedia("(prefers-reduced-motion: reduce)");
+const prizeChest=$("#prize-chest");
+const puzzleSize=9;
+const gate=$("#gate"),portrait=matchMedia("(orientation: portrait)");
+const isLine=/\bLine\//i.test(navigator.userAgent);
+let pausedAt=null;
+let inventory=load(),canSave=true,round=[],history=[],index=0,phase="home",deadline,ticker;
+function load(challenge=active){
+  if(viaGameHub&&platformBadges.has(badgeIds[challenge.id]))return {cards:1,pieces:Array.from({length:puzzleSize},(_,i)=>i)};
+  const slot=progressKey(challenge);
+  if(cachedProgress.has(slot))return cachedProgress.get(slot);
+  try{
+    const saved=JSON.parse(localStorage.getItem(slot));
+    if((saved?.cards===0||saved?.cards===1)&&Array.isArray(saved.pieces)&&
+      saved.pieces.every(i=>Number.isInteger(i)&&i>=0&&i<puzzleSize)){
+      const pieces=[...new Set(saved.pieces)];
+      if(saved.cards===0||pieces.length===puzzleSize)return {cards:viaGameHub?0:saved.cards,pieces};
+    }
+  }catch{}
+  return {cards:0,pieces:[]};
+}
+function sync(){
+  document.documentElement.style.setProperty("--badge-art",'url("./'+active.image+'")');
+  $("#balance").textContent=inventory.pieces.length+"/9";
+  $("#puzzle-meter").innerHTML=renderPuzzle();
+  albumButton.setAttribute("aria-label",inventory.cards?"至尊徽章收藏，已領取":"至尊徽章收藏，拼圖 "+inventory.pieces.length+" / 9");
+  prizeChest.classList.toggle("ready",!inventory.cards&&inventory.pieces.length===puzzleSize);
+  prizeChest.setAttribute("aria-label",inventory.cards?"寶箱，查看已收藏的至尊徽章":"寶箱，查看拼圖與領取獎勵");
+}
+function saveInventory(){
+  const slot=progressKey(active);
+  try{localStorage.setItem(slot,JSON.stringify(inventory));}catch{canSave=false;cachedProgress.set(slot,inventory);}
+  sync();
+}
+function drawPiece(){
+  if(Math.random()<.333)return {kind:"empty"};
+  if(canSave)inventory=load();
+  const piece=Math.floor(Math.random()*puzzleSize);
+  if(inventory.pieces.includes(piece))return {kind:"duplicate",piece};
+  inventory.pieces.push(piece);
+  saveInventory();
+  return {kind:"new",piece};
+}
+function claimBadge(){
+  if(canSave)inventory=load();
+  if(inventory.cards||inventory.pieces.length!==puzzleSize){showAlbum(true);return;}
+  if(viaGameHub){requestPlatformBadge();return;}
+  inventory.cards=1;
+  saveInventory();
+  openAudio();
+  cue("card");
+  showAlbum(true,true);
+  if(phase==="home")showChallenges();
+}
+function shuffle(values){
+  const items=[...values];
+  for(let i=items.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [items[i],items[j]]=[items[j],items[i]];
+  }
+  return items;
+}
+function start(challenge=active){
+  if(isLine||!portrait.matches||(viaGameHub&&!playerName)||!unlocked(challenge))return;
+  active=challenge;inventory=load();sync();
+  const pool=shuffle(bank.filter(item=>!active.tag||item.tags?.includes(active.tag))),byCategory=new Map();
+  if(!pool.length){showChallenges();return;}
+  for(const item of pool)if(!byCategory.has(item.category))byCategory.set(item.category,item);
+  const required=[...byCategory.values()].slice(0,10);
+  round=shuffle(required.concat(pool.filter(item=>!required.includes(item)).slice(0,10-required.length)));
+  history=[];index=0;
+  openAudio();cue("start");
+  albumButton.disabled=true;
+  prizeChest.disabled=true;
+  showQuestion();
+}
+function appendButton(parent,label,onClick,className="main-button"){
+  const button=document.createElement("button");
+  button.type="button";button.className=className;button.textContent=label;button.onclick=onClick;parent.append(button);
+  return button;
+}
+function card(label){
+  return '<div class="card award"><img src="./'+active.image+'" alt="'+active.badge+'徽章"><strong>'+active.badge+'</strong><small>'+label+'</small></div>';
+}
+function showAlbum(fromChest=false,claimed=false){
+  if(canSave)inventory=load();
+  sync();
+  const complete=inventory.pieces.length===puzzleSize;
+  const title=claimed?"已領取至尊徽章！":inventory.cards?"至尊徽章收藏":fromChest?active.badge+"拼圖":"至尊徽章收藏";
+  album.innerHTML='<h2 id="album-title">'+title+'</h2>'+
+    (inventory.cards?card("已收藏"):renderPuzzle())+
+    '<p>拼圖 '+inventory.pieces.length+' / 9</p>'+
+    '<p>'+(inventory.cards?"「"+active.badge+"」已收入收藏。":complete?(fromChest?"9 片拼圖已集齊。":"點下方舞台寶箱即可領取徽章。"):"集齊 9 片不同拼圖，即可領取徽章。")+'</p>';
+  if(fromChest&&complete&&!inventory.cards){
+    const claim=appendButton(album,pendingBadge?"GameHub 入帳中…":"領取至尊徽章",claimBadge);
+    claim.disabled=!!pendingBadge||(viaGameHub&&!playerName);
+    if(platformNotice)album.insertAdjacentHTML("beforeend",'<p role="status">'+platformNotice+'</p>');
+  }
+  if(!canSave)album.insertAdjacentHTML("beforeend","<p>此瀏覽器無法儲存收藏。</p>");
+  appendButton(album,"返回",()=>album.close());
+  if(!album.open)album.showModal();
+  fitDialog(album);
+  album.querySelector("button").focus({preventScroll:true});
+}
+function piecePosition(i){
+  return (i%3)*50+"% "+Math.floor(i/3)*50+"%";
+}
+function renderPuzzle(highlight=-1){
+  const tiles=Array.from({length:puzzleSize},(_,i)=>{
+    const have=inventory.pieces.includes(i);
+    return '<span class="tile'+(have?' filled':'')+(i===highlight?' highlight':'')+'" style="background-position:'+piecePosition(i)+'" role="img" aria-label="第 '+(i+1)+' 片'+(have?'已收集':'未收集')+'"></span>';
+  }).join("");
+  return '<div class="puzzle" role="group" aria-label="徽章拼圖，已收集 '+inventory.pieces.length+' / 9">'+tiles+'</div>';
+}
+function route(){
+  head.hidden=false;
+  head.innerHTML='<p>第 '+(index+1)+' / '+round.length+' 題</p><p></p><ol class="route" aria-label="尋寶進度"></ol>';
+  head.querySelector("p:nth-child(2)").textContent=round[index].category;
+  const path=head.querySelector(".route");
+  round.forEach((item,i)=>{
+    const stop=document.createElement("li"), status=history[i]?.status;
+    stop.className=status||(i===index?"now":"");
+    if(i===index&&!status)stop.setAttribute("aria-current","step");
+    stop.textContent=status==="win"?"✓":status==="miss"?"×":status==="late"?"◷":i+1;
+    stop.setAttribute("aria-label","第 "+(i+1)+" 站"+(status==="win"?"答對":status==="miss"?"答錯":status==="late"?"逾時":""));
+    path.append(stop);
+  });
+}
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function showQuestion(){
+  phase="reveal";
+  $(".game").dataset.screen="quiz";
+  const item=round[index];
+  route();
+  board.innerHTML='<p class="question-label"></p><h2 class="question" tabindex="-1"><span aria-hidden="true"></span></h2>';
+  desk.innerHTML='<div class="clock"><progress max="10" value="10" aria-label="剩餘作答時間"></progress><div class="bulbs" aria-hidden="true"></div><span>待機</span></div><div class="choices"></div>';
+  const bulbs=desk.querySelector(".bulbs");
+  for(let i=0;i<10;i++)bulbs.append(document.createElement("i"));
+  board.scrollTop=0;desk.scrollTop=0;
+  head.querySelector("p:nth-child(2)").textContent=item.category;
+  board.firstElementChild.hidden=true;
+  const question=board.querySelector("h2"),letters=question.firstElementChild;
+  question.setAttribute("aria-label",item.text);
+  fitQuestion();
+  question.focus({preventScroll:true});
+  if(motion.matches)letters.textContent=item.text;
+  else for(const letter of item.text){letters.textContent+=letter;await wait(85);}
+  const choices=desk.querySelector(".choices");
+  choices.classList.toggle("binary",item.options.length===2);
+  const order=item.options.map((text,index)=>({text,index}));
+  const displayed=order.length===4?shuffle(order):order;
+  const options=displayed.map(({text,index:answerIndex},i)=>{
+    const option=appendButton(choices,"",()=>answer(answerIndex),"option");
+    option.dataset.answerIndex=String(answerIndex);
+    option.hidden=option.disabled=true;
+    const badge=document.createElement("b"),label=document.createElement("span");
+    badge.textContent=item.options.length===2?["✓","×"][i]:"ABCD"[i];
+    badge.setAttribute("aria-hidden","true");
+    label.textContent=text;option.append(badge,label);
+    return option;
+  });
+  fitOptions();
+  for(const option of options){await wait(330);option.hidden=false;cue("option");}
+  await wait(180);
+  deadline=performance.now()+10000;phase="answer";
+  if(!portrait.matches)pausedAt=performance.now();
+  for(const option of options)option.disabled=false;
+  ticker=setInterval(updateClock,40);
+  updateClock();
+}
+function updateClock(){
+  if(pausedAt!==null)return;
+  const remaining=Math.max(0,deadline-performance.now());
+  const clock=desk.querySelector(".clock");
+  clock.querySelector("progress").value=remaining/1000;
+  const seconds=Math.ceil(remaining/1000);
+  paintClock(seconds);
+  clock.classList.toggle("urgent",remaining<=3000);
+  if(!remaining)answer(null);
+}
+function paintClock(seconds){
+  const clock=desk.querySelector(".clock");
+  const display=clock.querySelector("span");
+  if(seconds!==lastSecond&&seconds>=1&&seconds<=3&&phase==="answer")cue("tick");
+  lastSecond=seconds;
+  display.textContent=String(seconds).padStart(2,"0");
+  clock.querySelectorAll(".bulbs i").forEach((bulb,i)=>bulb.classList.toggle("lit",i<seconds));
+}
+async function answer(selected){
+  if(phase!=="answer"||pausedAt!==null||!portrait.matches)return;
+  phase="feedback";clearInterval(ticker);
+  if(performance.now()>=deadline)selected=null;
+  if(selected===null){
+    desk.querySelector("progress").value=0;
+    paintClock(0);
+  }
+  const item=round[index],correct=selected===item.answer;
+  cue(correct?"correct":selected===null?"late":"wrong");
+
+  history.push({status:correct?"win":selected===null?"late":"miss",reward:null});
+  desk.querySelectorAll(".option").forEach(option=>{
+    option.disabled=true;
+    if(selected!==null&&Number(option.dataset.answerIndex)===selected)option.classList.add("pressed");
+  });
+  route();
+  feedback.innerHTML='<h2 id="feedback-title" tabindex="-1"></h2><div class="note"><p><strong></strong></p><p class="detail"></p></div><div id="feedback-actions"></div>';
+  const title=feedback.querySelector("h2");
+  title.textContent=correct?"答對了！":selected===null?"時間到！":"答錯了";
+  feedback.querySelector("strong").textContent="正確答案是「"+item.options[item.answer]+"」";
+  feedback.querySelector(".detail").textContent=item.explanation;
+  const actions=feedback.querySelector("#feedback-actions");
+  if(correct&&!inventory.cards)appendButton(actions,"選寶箱　→",treasure);else onward(actions);
+  if(!correct&&selected!==null&&!motion.matches)await wait(150);
+  if(correct&&!motion.matches){
+    const stage=$(".game");
+    stage.classList.add("prize-glow");
+    await wait(1120);
+    stage.classList.remove("prize-glow");
+  }
+  while(gate.open)await new Promise(resolve=>gate.addEventListener("close",resolve,{once:true}));
+  feedback.showModal();fitDialog(feedback);title.focus({preventScroll:true});
+}
+function treasure(){
+  feedback.innerHTML='<h2 id="feedback-title" tabindex="-1">選一個寶箱</h2><div class="rewards"></div>';
+  const boxes=feedback.querySelector(".rewards");
+  for(let i=1;i<=3;i++){
+    const box=appendButton(boxes,"",revealTreasure,"loot");
+    box.innerHTML=chest+"寶箱 "+i;
+  }
+  fitDialog(feedback);
+  feedback.querySelector("h2").focus({preventScroll:true});
+}
+function revealTreasure(){
+  const reward=drawPiece(),empty=reward.kind==="empty";
+  history[index].reward=reward.kind;
+  cue(empty?"wrong":"chest");
+  const title=empty?"這次是空箱":reward.kind==="new"?"找到新拼圖！":"抽到重複片";
+  const visual=empty?'<div class="treasure-empty open" role="img" aria-label="打開的空寶箱">'+chest+'</div>':
+    '<div class="puzzle-prize"><div class="piece-preview"><span class="tile filled" style="background-position:'+piecePosition(reward.piece)+'" role="img" aria-label="第 '+(reward.piece+1)+' 片圖案"></span><strong>第 '+(reward.piece+1)+' 片</strong></div>'+renderPuzzle(reward.piece)+'</div>';
+  const description=empty?"寶箱裡沒有拼圖。":reward.kind==="duplicate"?"這片已收集，拼圖進度維持原樣。":"這片已放入拼圖盤。";
+  feedback.innerHTML='<h2 id="feedback-title" tabindex="-1">'+title+'</h2>'+visual+'<p class="result-copy">'+description+' <strong>'+inventory.pieces.length+' / 9</strong></p>';
+  if(inventory.pieces.length===puzzleSize)feedback.insertAdjacentHTML("beforeend","<p>結算後可點寶箱領取徽章。</p>");
+  if(!canSave)feedback.insertAdjacentHTML("beforeend","<p>收藏只保留到關閉本頁。</p>");
+  onward(feedback);
+  fitDialog(feedback);
+  feedback.querySelector("h2").focus({preventScroll:true});
+}
+function onward(area){
+  return appendButton(area,index+1===round.length?"查看探險紀錄":"前往下一站　→",()=>{
+    feedback.close();index++;
+    if(index===round.length)finish();else showQuestion();
+  });
+}
+function finish(){
+  phase="result";cue("finish");$(".game").dataset.screen="result";albumButton.disabled=false;prizeChest.disabled=false;head.hidden=true;
+  const wins=history.filter(item=>item.status==="win").length,total=history.filter(item=>item.reward==="new").length;
+  board.innerHTML='<div class="outro"><h2 tabindex="-1">探險完成</h2><div class="summary"><div><strong>'+wins+' / '+round.length+'</strong>答對題數</div><div><strong>+'+total+'</strong>新拼圖</div></div></div>';
+  desk.replaceChildren();
+  const navigation=document.createElement("div");navigation.className="round-nav";
+  appendButton(navigation,"再挑戰",()=>start());
+  appendButton(navigation,"選挑戰",showChallenges);
+  desk.append(navigation);
+  board.querySelector("h2").focus({preventScroll:true});
+}
+function fitQuestion(){
+  const question=board.querySelector(".question");
+  if(!question)return;
+  const letters=question.firstElementChild,visible=letters.textContent;
+  question.style.fontSize="";
+  letters.textContent=round[index].text;
+  const body=board;
+  const bodyStyle=getComputedStyle(body);
+  const height=board.clientHeight-parseFloat(bodyStyle.paddingTop)-parseFloat(bodyStyle.paddingBottom);
+  let size=parseFloat(getComputedStyle(question).fontSize);
+  while(question.scrollHeight>height+1&&size>10)question.style.fontSize=(--size)+"px";
+  letters.textContent=visible;
+}
+function fitOptions(){
+  const choices=desk.querySelector(".choices");
+  if(!choices||choices.classList.contains("binary"))return;
+  const options=[...choices.children];
+  for(const option of options){
+    const hidden=option.hidden;
+    if(hidden){option.style.visibility="hidden";option.hidden=false;}
+    const label=option.querySelector("span");
+    option.style.fontSize="";
+    let size=parseFloat(getComputedStyle(option).fontSize);
+    const style=getComputedStyle(option);
+    const height=option.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+    while((label.scrollHeight>height || label.scrollWidth>label.clientWidth+1)&&size>9)option.style.fontSize=(--size)+"px";
+    option.hidden=hidden;option.style.visibility="";
+  }
+}
+function fitDialog(dialog){
+  if(!dialog.open)return;
+  dialog.style.zoom="";
+  const height=dialog.scrollHeight+6;
+  const limit=window.innerHeight-16;
+  if(height>limit)dialog.style.zoom=String(limit/height);
+}
+function updateGate(){
+  const locked=isLine||!portrait.matches;
+  $(".game").inert=locked;syncSound();
+  if(locked){
+    if(phase==="answer"&&pausedAt===null)pausedAt=performance.now();
+    gate.querySelector("h2").textContent=isLine?"請用系統瀏覽器開啟":"請轉回直式";
+    const link=gate.querySelector("a");
+    link.hidden=true;
+    if(isLine && /^https?:$/.test(location.protocol)){
+      const url=new URL(location.href);url.searchParams.set("openExternalBrowser","1");
+      link.href=url.href;link.hidden=false;
+    }
+    gate.querySelector("p").textContent=isLine?(link.hidden?"請從系統瀏覽器開啟這個 HTML 檔。":"若未跳轉，請從 LINE 選單選擇「以外部瀏覽器開啟」。"):"將手機直立即可繼續遊戲。";
+    if(!gate.open)gate.showModal();
+    return;
+  }
+  if(gate.open)gate.close();
+  if(pausedAt!==null){deadline+=performance.now()-pausedAt;pausedAt=null;}
+  fitQuestion();fitOptions();fitDialog(feedback);fitDialog(album);
+}
+gate.addEventListener("cancel",event=>event.preventDefault());
+portrait.addEventListener("change",updateGate);
+window.addEventListener("resize",updateGate);
+feedback.addEventListener("cancel",event=>event.preventDefault());
+function showChallenges(){
+  phase="home";$(".game").dataset.screen="home";head.hidden=true;
+  albumButton.disabled=prizeChest.disabled=viaGameHub&&!playerName;
+  albumButton.setAttribute("aria-label","查看所有挑戰的拼圖和徽章進度");
+  prizeChest.setAttribute("aria-label","查看所有挑戰的拼圖和徽章進度");
+  board.innerHTML='<div class="cover"><h1 class="title" tabindex="-1">選擇挑戰</h1><p>領取任一主題徽章，即可解鎖全能挑戰。</p></div>';
+  const list=document.createElement("div");list.className="challenge-grid";
+  for(const challenge of challenges){
+    const progress=load(challenge),locked=!unlocked(challenge);
+    const button=appendButton(list,"",async()=>{
+      button.classList.add("pressed");
+      [...list.children].forEach(choice=>choice.disabled=true);
+      if(!motion.matches)await wait(145);
+      if(isLine||!portrait.matches){showChallenges();return;}
+      start(challenge);
+    },"challenge");
+    button.disabled=(viaGameHub&&!playerName)||locked||!bank.some(item=>!challenge.tag||item.tags?.includes(challenge.tag));
+    button.innerHTML='<img src="./'+challenge.image+'" alt=""><span><strong>'+challenge.name+'</strong><small>'+
+      (locked?"未解鎖":progress.cards?"已收藏":progress.pieces.length+" / 9")+'</small></span>';
+  }
+  if(viaGameHub&&!playerName){
+    board.querySelector(".cover p").textContent=platform?"正在連接 GameHub 玩家資料…":"請從 GameHub 任務清單開啟。";
+    if(platform)appendButton(board.firstElementChild,"重新連接",()=>sendPlatform("ready"));
+  }
+  desk.replaceChildren(list);
+  board.querySelector("h1").focus({preventScroll:true});
+}
+function showCollections(){
+  album.innerHTML='<h2 id="album-title">挑戰徽章收藏</h2><div class="collection-list"></div>';
+  const list=album.querySelector(".collection-list");
+  for(const challenge of challenges){
+    const progress=load(challenge);
+    const item=appendButton(list,"",()=>{
+      active=challenge;inventory=load();sync();
+      showAlbum(true);
+      showChallenges();
+    },"collection-row");
+    item.innerHTML='<img src="./'+challenge.image+'" alt=""><strong>'+challenge.name+'</strong><span>'+(progress.cards?"已收藏":progress.pieces.length+" / 9")+'</span>';
+    item.disabled=!unlocked(challenge);
+  }
+  appendButton(album,"返回",()=>album.close());
+  if(!album.open)album.showModal();
+  fitDialog(album);
+}
+albumButton.onclick=()=>phase==="home"?showCollections():showAlbum();
+prizeChest.onclick=()=>phase==="home"?showCollections():showAlbum(true);
+album.addEventListener("close",()=>{if(phase==="home")showChallenges();});
+window.addEventListener("storage",event=>{
+  if(event.key?.startsWith(storagePrefix)&&canSave){
+    inventory=load();sync();
+    if(phase==="home")showChallenges();
+  }
+});
+sync();
+showChallenges();
+const sound=$("#sound");
+const preference="zhunan-hunt-muted";
+let audio,music,effects,lastSecond=0,muted=false;
+// Maple Leaf Rag, United States Marine Band (1906), public-domain recording.
+const backing=new Audio("./maple-leaf-rag.mp3");
+backing.loop=true;backing.preload="none";
+try{muted=localStorage.getItem(preference)==="1";}catch{}
+const jingles={start:[67,72,76],option:[83],tick:[88],correct:[72,76,79,84],wrong:[61,56],late:[65,60,53],chest:[72,79,84,88],card:[72,76,79,84,88,91],finish:[60,67,72,76,84]};
+function canPlay(){return !muted&&!document.hidden&&!isLine&&portrait.matches;}
+function openAudio(){
+  if(!canPlay())return;
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(!Context)return;
+  try{
+    if(!audio){
+      audio=new Context();music=audio.createGain();effects=audio.createGain();
+      audio.createMediaElementSource(backing).connect(music);
+      music.connect(audio.destination);effects.connect(audio.destination);
+    }
+    audio.resume().then(syncSound).catch(()=>{});
+    backing.play().catch(()=>{});
+    syncSound();
+  }catch{}
+}
+function syncSound(){
+  if(!audio)return;
+  const active=canPlay();
+  music.gain.value=active ? .32 : 0;effects.gain.value=active ? .57 : 0;
+  if(!active){backing.pause();return;}
+  if(audio.state==="running"&&backing.paused)backing.play().catch(()=>{});
+}
+function note(bus,pitch,when,length,volume,type){
+  const wave=audio.createOscillator(),env=audio.createGain();
+  wave.type=type;wave.frequency.value=440*2**((pitch-69)/12);
+  env.gain.setValueAtTime(.0001,when);
+  env.gain.exponentialRampToValueAtTime(volume,when+.012);
+  env.gain.exponentialRampToValueAtTime(.0001,when+length);
+  wave.connect(env);env.connect(bus);wave.start(when);wave.stop(when+length+.02);
+}
+function cue(name){
+  if(!audio||!canPlay()||audio.state!=="running")return;
+  const quiet=name==="option"||name==="tick";
+  jingles[name].forEach((pitch,i)=>note(effects,pitch,audio.currentTime+.02+i*.08,quiet?.09:.22,quiet?.1:.16,quiet?"square":"triangle"));
+}
+function labelSound(){
+  sound.textContent=muted?"♫×":"♫";
+  sound.setAttribute("aria-pressed",String(!muted));
+  sound.title=muted?"開啟音訊":"靜音";
+}
+sound.onclick=()=>{
+  muted=!muted;
+  try{localStorage.setItem(preference,muted?"1":"0");}catch{}
+  labelSound();syncSound();if(!muted)openAudio();
+};
+document.addEventListener("visibilitychange",syncSound);
+labelSound();
+updateGate();
+function requestPlatformBadge(){
+  if(!platform||!playerName||pendingBadge)return;
+  const badgeId=badgeIds[active.id];
+  pendingBadge={badgeId,challenge:active,timer:setTimeout(()=>{
+    pendingBadge=null;
+    platformNotice="尚未收到 GameHub 的入帳確認，可重新領取。";
+    if(album.open)showAlbum(true);
+  },8500)};
+  platformNotice="";
+  showAlbum(true);
+  sendPlatform("complete",{badgeIds:[badgeId]});
+}
+function finishPlatformBadge(){
+  const request=pendingBadge;
+  if(!request||!platformBadges.has(request.badgeId))return;
+  clearTimeout(request.timer);pendingBadge=null;platformNotice="";
+  inventory=load();
+  sync();
+  openAudio();cue("card");
+  if(phase==="home")showChallenges();
+  if(album.open&&active===request.challenge)showAlbum(true,true);
+}
+if(platform){
+  window.addEventListener("message",event=>{
+    if(!platformOrigins.has(event.origin)||event.source!==platform||
+      (confirmedPlatformOrigin&&event.origin!==confirmedPlatformOrigin))return;
+    const msg=event.data;
+    if(!msg||msg.source!=="culture-platform"||msg.version!==1)return;
+    if(msg.type==="player_info"){
+      if(typeof msg.payload?.nickname!=="string"||!msg.payload.nickname.trim())return;
+      const nickname=msg.payload.nickname.trim().toLowerCase();
+      if(playerName&&playerName!==nickname){location.reload();return;}
+      confirmedPlatformOrigin=event.origin;
+      playerName=nickname;
+      platformBadges=new Set(Array.isArray(msg.payload.badges)?msg.payload.badges:[]);
+      inventory=load();sync();
+      if(phase==="home")showChallenges();
+      finishPlatformBadge();
+    }else if(msg.type==="ack"&&msg.forType==="complete"&&pendingBadge){
+      if(msg.ok&&Array.isArray(msg.result?.badgesAwarded)&&msg.result.badgesAwarded.includes(pendingBadge.badgeId)){
+        platformBadges.add(pendingBadge.badgeId);finishPlatformBadge();
+      }else sendPlatform("ready");
+    }
+  });
+  sendPlatform("ready");
+}
+</script>
+</body>
+</html>
