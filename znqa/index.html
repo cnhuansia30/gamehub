@@ -396,13 +396,31 @@ function shuffle(values){
   }
   return items;
 }
+function selectAllRound(pool,byCategory){
+  const topics=shuffle([...new Set(pool.flatMap(question=>question.topics||[]))]);
+  const selected=new Set(),covered=new Set();
+  for(const topic of topics){
+    if(covered.has(topic))continue;
+    const item=pool.find(question=>!selected.has(question)&&question.topics?.includes(topic));
+    if(!item)continue;
+    selected.add(item);
+    for(const name of item.topics)covered.add(name);
+    if(selected.size===5)break;
+  }
+  const categories=new Set([...selected].map(item=>item.category));
+  for(const [category,item] of byCategory){
+    if(!categories.has(category))selected.add(item);
+    if(selected.size===10)break;
+  }
+  return [...selected];
+}
 function start(challenge=active){
   if(isLine||!portrait.matches||(viaGameHub&&!playerName)||!unlocked(challenge))return;
   active=challenge;inventory=load();sync();
   const pool=shuffle(bank.filter(item=>!active.tag||item.tags?.includes(active.tag))),byCategory=new Map();
   if(!pool.length){showChallenges();return;}
   for(const item of pool)if(!byCategory.has(item.category))byCategory.set(item.category,item);
-  const required=[...byCategory.values()].slice(0,10);
+  const required=active.tag?[...byCategory.values()].slice(0,10):selectAllRound(pool,byCategory);
   round=shuffle(required.concat(pool.filter(item=>!required.includes(item)).slice(0,10-required.length)));
   history=[];index=0;
   openAudio();cue("start");
