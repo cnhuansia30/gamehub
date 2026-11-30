@@ -443,7 +443,7 @@
     "weight": 1
   },
   "znqa_land": {
-    "name": "海岸巡守者",
+    "name": "土地守護者",
     "description": "竹南尋寶隊",
     "iconUrl": "https://raw.githubusercontent.com/cnhuansia30/gamehub/main/data/images/badges/znqa_land.png",
     "sourceTaskId": "znqa",
